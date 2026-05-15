@@ -9,10 +9,30 @@ export function haversineKm(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function parseTimeToMinutes(timeStr) {
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return 0;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const ampm = match[3].toUpperCase();
+  if (ampm === 'PM' && hours !== 12) hours += 12;
+  if (ampm === 'AM' && hours === 12) hours = 0;
+  return hours * 60 + minutes;
+}
+
 export function getSimulatedBusProgress(bus, nowMs = Date.now()) {
-  const cycleMs = 22 * 60 * 1000;
-  const offset = (Number.parseInt(bus.num, 10) % 17) * 0.043;
-  return (((nowMs / cycleMs) + offset) % 1 + 1) % 1;
+  if (!bus.stops || bus.stops.length === 0) return 0;
+
+  const now = new Date(nowMs);
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const startMinutes = parseTimeToMinutes(bus.stops[0].time);
+  const endMinutes = parseTimeToMinutes(bus.stops[bus.stops.length - 1].time);
+
+  if (currentMinutes <= startMinutes) return 0;
+  if (currentMinutes >= endMinutes) return 1;
+
+  return (currentMinutes - startMinutes) / (endMinutes - startMinutes);
 }
 
 export function getBusPositionAtT(bus, t) {

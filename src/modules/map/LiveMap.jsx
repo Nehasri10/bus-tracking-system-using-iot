@@ -145,9 +145,42 @@ function LiveMap({
           zoomControl: true,
           doubleClickZoom: true,
           boxZoom: true,
-          keyboard: true
+          keyboard: true,
+          tap: true,
+          touchZoom: true,
+          bounceAtZoomLimits: true,
+          preferCanvas: false,
+          trackResize: true,
+          wheelPxPerZoomLevel: 60
         }
       );
+
+    // Ensure map is focused and interactions are enabled
+    mapRef.current.focus();
+    
+    // Enable all interaction handlers
+    map.dragging.enable();
+    map.scrollWheelZoom.enable();
+    map.doubleClickZoom.enable();
+    map.boxZoom.enable();
+    map.keyboard.enable();
+    if (map.touchZoom) {
+      map.touchZoom.enable();
+    }
+    if (map.tap) {
+      map.tap.enable();
+    }
+    
+    // Handle mouse events for panning
+    mapRef.current.addEventListener('mousedown', () => {
+      mapRef.current.style.cursor = 'grabbing';
+    });
+    mapRef.current.addEventListener('mouseup', () => {
+      mapRef.current.style.cursor = 'grab';
+    });
+    mapRef.current.addEventListener('mouseleave', () => {
+      mapRef.current.style.cursor = 'grab';
+    });
 
     L.tileLayer(
       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -166,14 +199,26 @@ function LiveMap({
     // Force map to recalculate its size after initialization
     setTimeout(() => {
       if (mapInst.current) {
-        mapInst.current.invalidateSize();
+        mapInst.current.invalidateSize(false);
       }
-    }, 100);
+    }, 50);
+    
+    setTimeout(() => {
+      if (mapInst.current) {
+        mapInst.current.invalidateSize(true);
+      }
+    }, 150);
+    
+    setTimeout(() => {
+      if (mapInst.current) {
+        mapInst.current.invalidateSize(false);
+      }
+    }, 300);
 
     // Handle window resize
     const handleResize = () => {
       if (mapInst.current) {
-        mapInst.current.invalidateSize();
+        mapInst.current.invalidateSize(true);
       }
     };
 
@@ -396,8 +441,16 @@ function LiveMap({
         width: "100%",
         height: "100%",
         background: "#0a1220",
-        pointerEvents: "auto"
+        pointerEvents: "auto",
+        touchAction: "none",
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        MozUserSelect: "none",
+        msUserSelect: "none",
+        outline: "none",
+        position: "relative"
       }}
+      tabIndex={0}
     />
   );
 }

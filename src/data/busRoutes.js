@@ -184,6 +184,8 @@ export const ROUTE_COORDINATE_OVERRIDES = {
   ],
   "13": [
     { name: "Rythu Bazaar", lat: 17.321, lng: 78.5804 },
+    { name: "HUDA Park Vanasthalipuram", lat: 17.3225, lng: 78.5780 },
+    { name: "Shiva Sindhu Vanasthalipuram", lat: 17.3237, lng: 78.5768 },
     { name: "Vydehi Nagar Circle", lat: 17.3248, lng: 78.5756 },
     { name: "B.N. Reddy Signal", lat: 17.3298, lng: 78.5672 },
     { name: "Hasthinapuram", lat: 17.3369, lng: 78.5584 },

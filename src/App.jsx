@@ -29,7 +29,8 @@ gStyle.textContent = `
     --gold:#ffc94a; --green:#00e676; --red:#ff4444; --orange:#ff7043;
     --text:#e8edf5; --muted:#6b7a96; --card:rgba(255,255,255,0.04);
   }
-  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body,#root{pointer-events:auto!important;width:100%;height:100%;margin:0;padding:0;}
+  *{margin:0;padding:0;box-sizing:border-box;pointer-events:auto;}
   body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
   ::-webkit-scrollbar{width:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -47,13 +48,44 @@ gStyle.textContent = `
   @keyframes scanLine{0%{top:8%}100%{top:88%}}
   @keyframes cornerPulse{0%,100%{opacity:.6}50%{opacity:1}}
   .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;display:inline-block;}
-  .leaflet-container{background:#0a1220!important;}
-  .leaflet-tile{filter:brightness(0.35) saturate(0.25) hue-rotate(190deg)!important;}
+  .leaflet-container{background:#0a1220!important;cursor:grab!important;width:100%!important;height:100%!important;position:relative!important;}
+  .leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y!important;}
+  .leaflet-container.leaflet-user-select-none{user-select:none!important;-webkit-user-select:none!important;}
+  .leaflet-container.leaflet-dragging{cursor:grabbing!important;}
+  .leaflet-container.leaflet-dragging .leaflet-tile{pointer-events:none!important;}
+  .leaflet-container:focus{outline:none!important;}
+  .leaflet-objects{pointer-events:auto!important;}
+  .leaflet-map-pane{pointer-events:auto!important;}
+  .leaflet-tile-pane{pointer-events:auto!important;z-index:2!important;}
+  .leaflet-overlay-pane{pointer-events:auto!important;z-index:7!important;}
+  .leaflet-shadow-pane{pointer-events:none!important;z-index:5!important;}
+  .leaflet-marker-pane{pointer-events:auto!important;z-index:6!important;}
+  .leaflet-marker-pane svg{pointer-events:auto!important;}
+  .leaflet-marker-pane img{pointer-events:auto!important;}
+  .leaflet-popup-pane{pointer-events:auto!important;z-index:8!important;}
+  .leaflet-pane{pointer-events:auto!important;}
+  .leaflet-pane canvas{pointer-events:auto!important;}
+  .leaflet-pane svg{pointer-events:auto!important;}
+  .leaflet-tile{filter:brightness(0.35) saturate(0.25) hue-rotate(190deg)!important;pointer-events:auto!important;}
   .leaflet-control-attribution{display:none!important;}
-  .leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important;}
-  .leaflet-popup-content-wrapper{background:#0d1420!important;color:#e8edf5!important;border:1px solid rgba(255,255,255,0.08)!important;border-radius:12px!important;box-shadow:0 20px 40px rgba(0,0,0,0.6)!important;}
+  .leaflet-control-container{pointer-events:auto!important;z-index:999!important;}
+  .leaflet-control{pointer-events:auto!important;z-index:999!important;}
+  .leaflet-control a{cursor:pointer!important;pointer-events:auto!important;}
+  .leaflet-control-zoom{background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:8px!important;z-index:999!important;}
+  .leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border:none!important;width:36px!important;height:36px!important;line-height:36px!important;display:block!important;text-align:center!important;font-size:16px!important;font-weight:700!important;cursor:pointer!important;pointer-events:auto!important;z-index:999!important;}
+  .leaflet-control-zoom a:hover{background:rgba(0,229,255,0.15)!important;color:var(--accent)!important;}
+  .leaflet-control-zoom a:active{background:rgba(0,229,255,0.25)!important;}
+  .leaflet-control-zoom-in{border-bottom:1px solid var(--border)!important;}
+  .leaflet-interactive{cursor:grab!important;pointer-events:auto!important;}
+  .leaflet-interactive:active{cursor:grabbing!important;}
+  .leaflet-dragging .leaflet-interactive{cursor:grabbing!important;}
+  .leaflet-marker-draggable{cursor:move!important;}
+  .leaflet-popup-content-wrapper{background:#0d1420!important;color:#e8edf5!important;border:1px solid rgba(255,255,255,0.08)!important;border-radius:12px!important;box-shadow:0 20px 40px rgba(0,0,0,0.6)!important;pointer-events:auto!important;}
   .leaflet-popup-tip{background:#0d1420!important;}
   .leaflet-popup-content{font-family:'DM Sans',sans-serif!important;font-size:13px!important;margin:10px 14px!important;}
+  .leaflet-popup{pointer-events:auto!important;}
+  .leaflet-scroll-animated{pointer-events:auto!important;}
+  .leaflet-zoom-anim .leaflet-zoom-animated{will-change:transform!important;pointer-events:auto!important;}
 `;
 document.head.appendChild(gStyle);
 
@@ -300,18 +332,18 @@ const BUS_DATA = [
     num: "13", name: "Vanasthalipuram RB", status: "online", capacity: 85, driver: "Suresh M", tariff: 33000,
     route: "Vanasthalipuram Rythu Bazar → Gayatrinagar → VCE",
     stops: [
-      { name: "Vanasthalipuram Rythu Bazar", coords:[17.3280, 78.5620], time: "6:52 AM" },
-      { name: "Vydehi Nagar Circle",   coords: [17.3350, 78.5540], time: "6:58 AM" },
-      { name: "B.N. Reddy Signal",     coords: [17.3410, 78.5460], time: "7:04 AM" },
-      { name: "Hasthinapuram",         coords: [17.3360, 78.5380], time: "7:09 AM" },
-      { name: "Omkarnagar",            coords: [17.3430, 78.5310], time: "7:14 AM" },
-      { name: "Sagar Ring Road",       coords: [17.3450, 78.5360], time: "7:18 AM" },
-      { name: "TKR Kaman",             coords: [17.3500, 78.5475], time: "7:24 AM" },
-      { name: "Gayatrinagar",          coords: [17.3468, 78.5445], time: "7:29 AM" },
-      { name: "Manda Mallamma",        coords: [17.3600, 78.5200], time: "7:35 AM" },
-      { name: "Rajendra Nagar",        coords: [17.3586, 78.5070], time: "7:42 AM" },
-      { name: "Attapur",               coords: [17.3612, 78.5268], time: "7:49 AM" },
-      { name: "VCE Main Gate",         coords: VCE_COORDS,          time: "8:00 AM" },
+      { name: "Vanasthalipuram Rythu Bazar", coords:[17.3280, 78.5620], time: "8:00 AM" },
+      { name: "HUDA Park Vanasthalipuram",    coords:[17.3225, 78.5780], time: "8:02 AM" },
+      { name: "Shiva Sindhu Vanasthalipuram", coords:[17.3237, 78.5768], time: "8:05 AM" },
+      { name: "Vydehi Nagar Circle",   coords: [17.3350, 78.5540], time: "8:08 AM" },
+      { name: "B.N. Reddy Signal",     coords: [17.3410, 78.5460], time: "8:10 AM" },
+      { name: "Hasthinapuram",         coords: [17.3360, 78.5380], time: "8:15 AM" },
+      { name: "Omkarnagar",            coords: [17.3430, 78.5310], time: "8:18 AM" },
+      { name: "Sagar Ring Road",       coords: [17.3450, 78.5360], time: "8:20 AM" },
+      { name: "TKR Kaman",             coords: [17.3500, 78.5475], time: "8:23 AM" },
+      { name: "Gayatrinagar",          coords: [17.3468, 78.5445], time: "8:25 AM" },
+      { name: "Manda Mallamma",        coords: [17.3600, 78.5200], time: "8:29 AM" },
+      { name: "VCE Main Gate",         coords: VCE_COORDS,          time: "9:30 AM" },
     ]
   },
   {
@@ -342,6 +374,24 @@ const BUS_DATA = [
       { name: "Hydershakote Village Road", coords:[17.3870, 78.4300], time: "7:29 AM" },
       { name: "SMP School",            coords: [17.3920, 78.4400], time: "7:36 AM" },
       { name: "VCE Main Gate",         coords: VCE_COORDS,          time: "8:00 AM" },
+    ]
+  },
+  {
+    num: "13", name: "Vanasthalipuram Express", status: "online", capacity: 65, driver: "Ravi K", tariff: 33000,
+    route: "Rythu Bazaar → Vanasthalipuram → Manda Mallamma → VCE",
+    stops: [
+      { name: "Rythu Bazaar", coords: [17.321, 78.5804], time: "08:02 AM" },
+      { name: "HUDA Park Vanasthalipuram", coords: [17.3225, 78.5780], time: "08:04 AM" },
+      { name: "Shiva Sindhu Vanasthalipuram", coords: [17.3237, 78.5768], time: "08:07 AM" },
+      { name: "Vydehi Nagar Circle", coords: [17.3248, 78.5756], time: "08:11 AM" },
+      { name: "B.N. Reddy Signal", coords: [17.3298, 78.5672], time: "08:13 AM" },
+      { name: "Hasthinapuram", coords: [17.3369, 78.5584], time: "08:15 AM" },
+      { name: "Omkar Nagar", coords: [17.3434, 78.5507], time: "08:18 AM" },
+      { name: "Sagar Ring Road", coords: [17.3519, 78.547], time: "08:20 AM" },
+      { name: "TKR Kaman", coords: [17.3561, 78.5381], time: "08:23 AM" },
+      { name: "Gayatrinagar", coords: [17.3596, 78.5289], time: "08:25 AM" },
+      { name: "Manda Mallamma", coords: [17.3644, 78.5204], time: "08:29 AM" },
+      { name: "VCE", coords: VCE_COORDS, time: "09:30 AM" },
     ]
   },
 ];
@@ -1154,7 +1204,7 @@ function StudentDashboard({ roll }) {
   // Auto-select bus for specific roll numbers
   const getAutoSelectedBusNum = (roll) => {
     const specialMappings = {
-      "1602-23-733-317": "12",  // B12
+      "1602-23-733-317": "13",  // B13
       "1602-23-733-174": "2"    // B2
     };
     return specialMappings[roll] || null;
@@ -1565,12 +1615,6 @@ function StudentDashboard({ roll }) {
               </div>
             )}
 
-            {locError && (
-              <div style={{background:"rgba(255,201,74,.06)",border:"1px solid rgba(255,201,74,.2)",borderRadius:10,padding:"10px 14px",fontSize:12,color:"var(--gold)"}}>
-                ⚠️ Using demo location (near your route's stop 3) — real GPS unavailable in this environment
-              </div>
-            )}
-
             {locGranted && !notifGranted && (
               <div style={{background:"rgba(0,229,255,.05)",border:"1px solid rgba(0,229,255,.18)",borderRadius:14,padding:"16px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:14}}>
                 <div style={{fontSize:13,color:"var(--muted)",flex:1}}>🔔 Enable notifications to receive the alarm when app is in background</div>
@@ -1647,8 +1691,8 @@ function StudentDashboard({ roll }) {
 
         {/* MAP TAB */}
         {tab === "map" && (
-          <div style={{animation:"fadeIn .3s ease"}}>
-            <div style={{borderRadius:0,overflow:"hidden",border:"none",height:"calc(100vh - 58px - 56px)",position:"relative"}}>
+          <div style={{animation:"fadeIn .3s ease",width:"100%",height:"100%"}}>
+            <div style={{borderRadius:0,overflow:"hidden",border:"none",height:"calc(100vh - 58px - 56px)",position:"relative",width:"100%",pointerEvents:"auto"}}>
               {leafletOk ? (
                 <LiveMap
                   bus={bus}
